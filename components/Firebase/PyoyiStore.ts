@@ -44,6 +44,17 @@ export const incrementPyoyiCount = async (contentId: string, incrementBy: number
             });
         }
 
+        const webhookUrl = process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL;
+        if (webhookUrl) {
+            fetch(webhookUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    content: `🎉 **ピョイされました！** (ID: ${contentId})\n追加数: +${incrementBy} / 累計: ${newTotalCount}回`
+                })
+            }).catch(err => console.error('ピョイ通知失敗:', err));
+        }
+
         return newTotalCount;
     } catch (error) {
         console.error("Error updating pyoyi count:", error);
