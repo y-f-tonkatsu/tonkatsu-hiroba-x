@@ -77,6 +77,17 @@ const Comments: React.FC<CommentsProps> = ({contentId}) => {
 
             await addDoc(collection(db, 'comment_threads', contentId, 'comments'), commentData);
 
+            const webhookUrl = process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL;
+            if (webhookUrl) {
+                fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        content: `💬 **新しいコメント** (ID: ${contentId})\n**名前:** ${name}\n**内容:** ${comment}`
+                    })
+                }).catch(err => console.error('通知失敗:', err));
+            }
+
             const message = CELEBRATORY_MESSAGES[
                 Math.floor(Math.random() * CELEBRATORY_MESSAGES.length)
                 ];
